@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
 import { CarbonFormField } from './CarbonFormField.jsx';
-import { DIET_OPTIONS, fields } from '../constants/formConfig.js';
+import { fields } from '../constants/formConfig.js';
 
 /**
  * Renders the carbon profile input form.

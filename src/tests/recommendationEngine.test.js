@@ -26,4 +26,13 @@ describe('recommendationEngine', () => {
 
     expect(recommendations).toHaveLength(0);
   });
+
+  it('handles null/undefined/empty input profiles defensively', () => {
+    const recommendationsNull = generateRecommendations(null);
+    expect(recommendationsNull).toHaveLength(1); // diet shift recommendation is triggered since default is omnivore
+
+    const recommendationsEmpty = generateRecommendations({});
+    expect(recommendationsEmpty).toHaveLength(1);
+  });
 });
+

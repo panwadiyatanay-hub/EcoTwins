@@ -21,4 +21,24 @@ describe('carbonCalculator', () => {
     expect(classifyImpact(150)).toBe('Moderate');
     expect(classifyImpact(300)).toBe('High');
   });
+
+  it('handles empty/null/undefined inputs defensively in all calculation methods', () => {
+    expect(calculateMonthlyFootprint(null)).toBe(108.0); // Food default diet omnivore (3.6 * 30)
+    expect(calculateMonthlyFootprint(undefined)).toBe(108.0);
+    expect(calculateMonthlyFootprint({})).toBe(108.0);
+
+    const emptyResult = calculateCarbonResult(null);
+    expect(emptyResult.monthlyFootprint).toBe(108.0);
+    expect(emptyResult.annualFootprint).toBe(1296.0);
+    expect(emptyResult.impact).toBe('Moderate');
+
+    expect(classifyImpact(undefined)).toBe('Low');
+    expect(classifyImpact('not-a-number')).toBe('Low');
+    expect(classifyImpact(Infinity)).toBe('Low');
+    expect(calculateAnnualFootprint(undefined)).toBe(0);
+
+    const foodResult = calculateCarbonResult({ dietType: 'unknown' });
+    expect(foodResult.monthlyFootprint).toBe(108.0);
+  });
 });
+
