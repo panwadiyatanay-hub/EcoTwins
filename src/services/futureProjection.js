@@ -9,11 +9,19 @@ const ENERGY_COST_PER_KWH = 0.16;
 
 /**
  * Estimates the annual carbon reduction potential from recommendations.
- * @param {Array<{ savingsRate: number }>} recommendations
+ * @param {Array<{ savingsRate: number }>} [recommendations]
  * @returns {number}
  */
 export function estimateReductionRate(recommendations) {
-  return recommendations.reduce((total, recommendation) => total + recommendation.savingsRate, 0);
+  if (!Array.isArray(recommendations)) {
+    return 0;
+  }
+  return recommendations.reduce((total, recommendation) => {
+    const savings = recommendation && typeof recommendation.savingsRate === 'number' && Number.isFinite(recommendation.savingsRate)
+      ? recommendation.savingsRate
+      : 0;
+    return total + savings;
+  }, 0);
 }
 
 /**
@@ -27,9 +35,16 @@ export function projectFutures(input, currentResult, recommendationList) {
   const current = currentResult ?? calculateCarbonResult(input);
   const recommendations = recommendationList ?? generateRecommendations(input);
   const reductionRate = Math.min(estimateReductionRate(recommendations), GREEN_MAX_REDUCTION);
-  const currentAnnualProjection = current.annualFootprint * (1 + CURRENT_DRIFT_RATE);
+
+  const currentFootprint = current && typeof current.annualFootprint === 'number' && Number.isFinite(current.annualFootprint)
+    ? current.annualFootprint
+    : 0;
+
+  const currentAnnualProjection = currentFootprint * (1 + CURRENT_DRIFT_RATE);
   const greenAnnualProjection = currentAnnualProjection * (1 - reductionRate);
   const co2Saved = Math.max(currentAnnualProjection - greenAnnualProjection, 0);
+
+  const safeElectricityKwhFactor = ENERGY_FACTORS.electricityKwh || 1;
 
   return {
     current: {
@@ -45,8 +60,9 @@ export function projectFutures(input, currentResult, recommendationList) {
     reductionRate,
     co2Saved,
     treesEquivalent: co2Saved / TREE_ABSORPTION_KG_PER_YEAR,
-    energySavingsKwh: co2Saved / ENERGY_FACTORS.electricityKwh,
-    costSavings: (co2Saved / ENERGY_FACTORS.electricityKwh) * ENERGY_COST_PER_KWH,
-    recommendations
+    energySavingsKwh: co2Saved / safeElectricityKwhFactor,
+    costSavings: (co2Saved / safeElectricityKwhFactor) * ENERGY_COST_PER_KWH,
+    recommendations: Array.isArray(recommendations) ? recommendations : []
   };
 }
+

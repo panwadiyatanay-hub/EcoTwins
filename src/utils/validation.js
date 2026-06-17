@@ -1,26 +1,7 @@
 import { LIMITS } from '../constants/appConfig.js';
+import { toFiniteNumber, clampNumber } from './mathUtils.js';
 
-/**
- * Safely converts a raw form value into a finite number.
- * @param {unknown} value
- * @param {number} fallback
- * @returns {number}
- */
-export function toFiniteNumber(value, fallback = 0) {
-  const parsed = typeof value === 'number' ? value : Number.parseFloat(String(value));
-  return Number.isFinite(parsed) ? parsed : fallback;
-}
-
-/**
- * Clamps a number to a safe range.
- * @param {number} value
- * @param {number} min
- * @param {number} max
- * @returns {number}
- */
-export function clampNumber(value, min, max) {
-  return Math.min(Math.max(value, min), max);
-}
+export { toFiniteNumber, clampNumber };
 
 /**
  * Normalizes and validates a numeric input.
@@ -55,18 +36,20 @@ export function validateNumericInput(value, options = {}) {
  * @returns {{ values: Record<string, unknown>, errors: Record<string, string> }}
  */
 export function validateCarbonInput(input) {
+  const safeInput = input && typeof input === 'object' ? input : {};
+
   const values = {
-    dailyCarKm: validateNumericInput(input.dailyCarKm, { min: 0, max: LIMITS.dailyKm }).value,
-    dailyPublicTransitKm: validateNumericInput(input.dailyPublicTransitKm, { min: 0, max: LIMITS.dailyKm }).value,
-    dailyRideShareKm: validateNumericInput(input.dailyRideShareKm, { min: 0, max: LIMITS.dailyKm }).value,
-    monthlyFlights: validateNumericInput(input.monthlyFlights, { min: 0, max: LIMITS.monthlyFlights, integer: true }).value,
-    electricityKwhPerDay: validateNumericInput(input.electricityKwhPerDay, { min: 0, max: LIMITS.electricityKwhPerDay }).value,
-    acHoursPerDay: validateNumericInput(input.acHoursPerDay, { min: 0, max: LIMITS.acHoursPerDay }).value,
-    dietType: typeof input.dietType === 'string' ? input.dietType : 'omnivore',
-    waterLitersPerDay: validateNumericInput(input.waterLitersPerDay, { min: 0, max: LIMITS.waterLitersPerDay }).value,
-    shoppingTripsPerMonth: validateNumericInput(input.shoppingTripsPerMonth, { min: 0, max: LIMITS.shoppingTripsPerMonth, integer: true }).value,
-    wasteKgPerWeek: validateNumericInput(input.wasteKgPerWeek, { min: 0, max: LIMITS.wasteKgPerWeek }).value,
-    householdSize: validateNumericInput(input.householdSize, { min: 1, max: LIMITS.householdSize, integer: true, fallback: 1 }).value
+    dailyCarKm: validateNumericInput(safeInput.dailyCarKm, { min: 0, max: LIMITS.dailyKm }).value,
+    dailyPublicTransitKm: validateNumericInput(safeInput.dailyPublicTransitKm, { min: 0, max: LIMITS.dailyKm }).value,
+    dailyRideShareKm: validateNumericInput(safeInput.dailyRideShareKm, { min: 0, max: LIMITS.dailyKm }).value,
+    monthlyFlights: validateNumericInput(safeInput.monthlyFlights, { min: 0, max: LIMITS.monthlyFlights, integer: true }).value,
+    electricityKwhPerDay: validateNumericInput(safeInput.electricityKwhPerDay, { min: 0, max: LIMITS.electricityKwhPerDay }).value,
+    acHoursPerDay: validateNumericInput(safeInput.acHoursPerDay, { min: 0, max: LIMITS.acHoursPerDay }).value,
+    dietType: typeof safeInput.dietType === 'string' ? safeInput.dietType : 'omnivore',
+    waterLitersPerDay: validateNumericInput(safeInput.waterLitersPerDay, { min: 0, max: LIMITS.waterLitersPerDay }).value,
+    shoppingTripsPerMonth: validateNumericInput(safeInput.shoppingTripsPerMonth, { min: 0, max: LIMITS.shoppingTripsPerMonth, integer: true }).value,
+    wasteKgPerWeek: validateNumericInput(safeInput.wasteKgPerWeek, { min: 0, max: LIMITS.wasteKgPerWeek }).value,
+    householdSize: validateNumericInput(safeInput.householdSize, { min: 1, max: LIMITS.householdSize, integer: true, fallback: 1 }).value
   };
 
   const errors = {};
@@ -78,3 +61,4 @@ export function validateCarbonInput(input) {
 
   return { values, errors };
 }
+

@@ -6,64 +6,82 @@ import {
   TRANSPORT_FACTORS
 } from '../constants/carbonFactors.js';
 import { formatKgCo2 } from '../utils/formatters.js';
+import { toFiniteNumber } from '../utils/mathUtils.js';
+import { IMPACT_LABELS } from '../constants/appConfig.js';
 
 const MONTHS_PER_YEAR = 12;
 const DAYS_PER_MONTH = 30;
 const WEEKS_PER_MONTH = 4.345;
-const HOURS_PER_DAY = 24;
 const FLIGHT_DISTANCE_PER_TRIP_KM = 1100;
 
 /**
  * Calculates transport emissions for a full month.
- * @param {{ dailyCarKm: number, dailyPublicTransitKm: number, dailyRideShareKm: number, monthlyFlights: number }} input
+ * @param {{ dailyCarKm?: number, dailyPublicTransitKm?: number, dailyRideShareKm?: number, monthlyFlights?: number }} input
  * @returns {number}
  */
 export function calculateTransportMonthly(input) {
-  const dailyGroundKm = input.dailyCarKm * TRANSPORT_FACTORS.carKm
-    + input.dailyPublicTransitKm * TRANSPORT_FACTORS.publicTransitKm
-    + input.dailyRideShareKm * TRANSPORT_FACTORS.rideshareKm;
+  const safeInput = input && typeof input === 'object' ? input : {};
+  const dailyCarKm = toFiniteNumber(safeInput.dailyCarKm, 0);
+  const dailyPublicTransitKm = toFiniteNumber(safeInput.dailyPublicTransitKm, 0);
+  const dailyRideShareKm = toFiniteNumber(safeInput.dailyRideShareKm, 0);
+  const monthlyFlights = toFiniteNumber(safeInput.monthlyFlights, 0);
+
+  const dailyGroundKm = dailyCarKm * TRANSPORT_FACTORS.carKm
+    + dailyPublicTransitKm * TRANSPORT_FACTORS.publicTransitKm
+    + dailyRideShareKm * TRANSPORT_FACTORS.rideshareKm;
 
   const monthlyGround = dailyGroundKm * DAYS_PER_MONTH;
-  const monthlyFlights = input.monthlyFlights * FLIGHT_DISTANCE_PER_TRIP_KM * TRANSPORT_FACTORS.flightKm;
-  return monthlyGround + monthlyFlights;
+  const monthlyFlightsEmissions = monthlyFlights * FLIGHT_DISTANCE_PER_TRIP_KM * TRANSPORT_FACTORS.flightKm;
+  return monthlyGround + monthlyFlightsEmissions;
 }
 
 /**
  * Calculates household energy emissions for a full month.
- * @param {{ electricityKwhPerDay: number, acHoursPerDay: number, waterLitersPerDay: number }} input
+ * @param {{ electricityKwhPerDay?: number, acHoursPerDay?: number, waterLitersPerDay?: number }} input
  * @returns {number}
  */
 export function calculateEnergyMonthly(input) {
-  const electricity = input.electricityKwhPerDay * DAYS_PER_MONTH * ENERGY_FACTORS.electricityKwh;
-  const ac = input.acHoursPerDay * DAYS_PER_MONTH * ENERGY_FACTORS.acHour;
-  const water = input.waterLitersPerDay * DAYS_PER_MONTH * ENERGY_FACTORS.waterLiter;
+  const safeInput = input && typeof input === 'object' ? input : {};
+  const electricityKwhPerDay = toFiniteNumber(safeInput.electricityKwhPerDay, 0);
+  const acHoursPerDay = toFiniteNumber(safeInput.acHoursPerDay, 0);
+  const waterLitersPerDay = toFiniteNumber(safeInput.waterLitersPerDay, 0);
+
+  const electricity = electricityKwhPerDay * DAYS_PER_MONTH * ENERGY_FACTORS.electricityKwh;
+  const ac = acHoursPerDay * DAYS_PER_MONTH * ENERGY_FACTORS.acHour;
+  const water = waterLitersPerDay * DAYS_PER_MONTH * ENERGY_FACTORS.waterLiter;
   return electricity + ac + water;
 }
 
 /**
  * Calculates food emissions for a full month.
- * @param {{ dietType: string }} input
+ * @param {{ dietType?: string }} input
  * @returns {number}
  */
 export function calculateFoodMonthly(input) {
-  const dietFactor = LIFESTYLE_FACTORS[input.dietType] ?? LIFESTYLE_FACTORS.omnivore;
+  const safeInput = input && typeof input === 'object' ? input : {};
+  const dietType = typeof safeInput.dietType === 'string' ? safeInput.dietType : 'omnivore';
+  const dietFactor = LIFESTYLE_FACTORS[dietType] ?? LIFESTYLE_FACTORS.omnivore;
   return dietFactor * DAYS_PER_MONTH;
 }
 
 /**
  * Calculates consumption emissions for a full month.
- * @param {{ shoppingTripsPerMonth: number, wasteKgPerWeek: number }} input
+ * @param {{ shoppingTripsPerMonth?: number, wasteKgPerWeek?: number }} input
  * @returns {number}
  */
 export function calculateConsumptionMonthly(input) {
-  const shopping = input.shoppingTripsPerMonth * CONSUMPTION_FACTORS.shoppingTrip;
-  const waste = input.wasteKgPerWeek * WEEKS_PER_MONTH * CONSUMPTION_FACTORS.wasteKg;
+  const safeInput = input && typeof input === 'object' ? input : {};
+  const shoppingTripsPerMonth = toFiniteNumber(safeInput.shoppingTripsPerMonth, 0);
+  const wasteKgPerWeek = toFiniteNumber(safeInput.wasteKgPerWeek, 0);
+
+  const shopping = shoppingTripsPerMonth * CONSUMPTION_FACTORS.shoppingTrip;
+  const waste = wasteKgPerWeek * WEEKS_PER_MONTH * CONSUMPTION_FACTORS.wasteKg;
   return shopping + waste;
 }
 
 /**
  * Calculates the full monthly footprint from an input object.
- * @param {{ dailyCarKm: number, dailyPublicTransitKm: number, dailyRideShareKm: number, monthlyFlights: number, electricityKwhPerDay: number, acHoursPerDay: number, dietType: string, waterLitersPerDay: number, shoppingTripsPerMonth: number, wasteKgPerWeek: number }} input
+ * @param {Record<string, unknown>} input
  * @returns {number}
  */
 export function calculateMonthlyFootprint(input) {
@@ -79,7 +97,8 @@ export function calculateMonthlyFootprint(input) {
  * @returns {number}
  */
 export function calculateAnnualFootprint(monthlyFootprint) {
-  return monthlyFootprint * MONTHS_PER_YEAR;
+  const monthly = typeof monthlyFootprint === 'number' && Number.isFinite(monthlyFootprint) ? monthlyFootprint : 0;
+  return monthly * MONTHS_PER_YEAR;
 }
 
 /**
@@ -88,19 +107,21 @@ export function calculateAnnualFootprint(monthlyFootprint) {
  * @returns {string}
  */
 export function classifyImpact(monthlyFootprint) {
-  if (monthlyFootprint <= IMPACT_THRESHOLDS.lowMonthlyKg) {
-    return 'Low';
+  const value = typeof monthlyFootprint === 'number' && Number.isFinite(monthlyFootprint) ? monthlyFootprint : 0;
+
+  if (value <= IMPACT_THRESHOLDS.lowMonthlyKg) {
+    return IMPACT_LABELS.low;
   }
 
-  if (monthlyFootprint <= IMPACT_THRESHOLDS.moderateMonthlyKg) {
-    return 'Moderate';
+  if (value <= IMPACT_THRESHOLDS.moderateMonthlyKg) {
+    return IMPACT_LABELS.moderate;
   }
 
-  if (monthlyFootprint <= IMPACT_THRESHOLDS.highMonthlyKg) {
-    return 'High';
+  if (value <= IMPACT_THRESHOLDS.highMonthlyKg) {
+    return IMPACT_LABELS.high;
   }
 
-  return 'Critical';
+  return IMPACT_LABELS.critical;
 }
 
 /**
@@ -135,3 +156,4 @@ export function calculateCarbonResult(input) {
     annualLabel: formatKgCo2(annualFootprint)
   };
 }
+

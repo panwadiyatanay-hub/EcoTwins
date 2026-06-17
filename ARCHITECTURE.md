@@ -45,8 +45,8 @@ flowchart LR
 - `src/pages/`: top-level page composition
 - `src/hooks/`: orchestration hooks that connect validation, storage, and derived state
 - `src/services/`: deterministic business logic and projections
-- `src/utils/`: formatting and validation helpers
-- `src/constants/`: shared thresholds, limits, and emission factors
+- `src/utils/`: formatting, validation, and mathematical helpers (such as `mathUtils.js`)
+- `src/constants/`: shared thresholds, limits, emission factors, and UI configurations (such as `formConfig.js`)
 - `src/data/`: initial/default input values
 - `src/tests/`: unit and render tests for the logic and accessibility surfaces
 - `src/styles/`: application-wide styling

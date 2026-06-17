@@ -1,5 +1,6 @@
 import { RECOMMENDATION_IMPACTS } from '../constants/carbonFactors.js';
 import { RECOMMENDATION_LIMIT } from '../constants/appConfig.js';
+import { toFiniteNumber } from '../utils/mathUtils.js';
 
 /**
  * Builds a recommendation entry.
@@ -20,9 +21,20 @@ function createRecommendation(id, title, description, savingsRate) {
  * @returns {Array<{ id: string, title: string, description: string, savingsRate: number }>}
  */
 export function generateRecommendations(input) {
+  const safeInput = input && typeof input === 'object' ? input : {};
+
+  const dailyCarKm = toFiniteNumber(safeInput.dailyCarKm, 0);
+  const dailyRideShareKm = toFiniteNumber(safeInput.dailyRideShareKm, 0);
+  const electricityKwhPerDay = toFiniteNumber(safeInput.electricityKwhPerDay, 0);
+  const acHoursPerDay = toFiniteNumber(safeInput.acHoursPerDay, 0);
+  const dietType = typeof safeInput.dietType === 'string' ? safeInput.dietType : 'omnivore';
+  const waterLitersPerDay = toFiniteNumber(safeInput.waterLitersPerDay, 0);
+  const shoppingTripsPerMonth = toFiniteNumber(safeInput.shoppingTripsPerMonth, 0);
+  const wasteKgPerWeek = toFiniteNumber(safeInput.wasteKgPerWeek, 0);
+
   const recommendations = [];
 
-  if (input.dailyCarKm > 10 || input.dailyRideShareKm > 0) {
+  if (dailyCarKm > 10 || dailyRideShareKm > 0) {
     recommendations.push(createRecommendation(
       'transport',
       'Consolidate trips and replace short car journeys',
@@ -31,7 +43,7 @@ export function generateRecommendations(input) {
     ));
   }
 
-  if (input.electricityKwhPerDay > 6) {
+  if (electricityKwhPerDay > 6) {
     recommendations.push(createRecommendation(
       'energy',
       'Reduce electricity demand during peak hours',
@@ -40,7 +52,7 @@ export function generateRecommendations(input) {
     ));
   }
 
-  if (input.acHoursPerDay > 3) {
+  if (acHoursPerDay > 3) {
     recommendations.push(createRecommendation(
       'ac',
       'Optimize air conditioning usage',
@@ -49,7 +61,7 @@ export function generateRecommendations(input) {
     ));
   }
 
-  if (input.dietType === 'omnivore' || input.dietType === 'highMeat') {
+  if (dietType === 'omnivore' || dietType === 'highMeat') {
     recommendations.push(createRecommendation(
       'diet',
       'Shift toward plant-forward meals',
@@ -58,7 +70,7 @@ export function generateRecommendations(input) {
     ));
   }
 
-  if (input.waterLitersPerDay > 140) {
+  if (waterLitersPerDay > 140) {
     recommendations.push(createRecommendation(
       'water',
       'Cut hot water and standby water waste',
@@ -67,7 +79,7 @@ export function generateRecommendations(input) {
     ));
   }
 
-  if (input.shoppingTripsPerMonth > 4) {
+  if (shoppingTripsPerMonth > 4) {
     recommendations.push(createRecommendation(
       'shopping',
       'Buy less often and extend product life',
@@ -76,7 +88,7 @@ export function generateRecommendations(input) {
     ));
   }
 
-  if (input.wasteKgPerWeek > 3) {
+  if (wasteKgPerWeek > 3) {
     recommendations.push(createRecommendation(
       'waste',
       'Reduce landfill waste',
@@ -87,3 +99,4 @@ export function generateRecommendations(input) {
 
   return recommendations.slice(0, RECOMMENDATION_LIMIT);
 }
+

@@ -16,6 +16,9 @@ EcoTwin AI is structured to keep behavior deterministic and maintenance risk low
 - `CarbonFormField` and `InputForm` share a stable `onChange(name, value)` contract.
 - `MetricCard`, `ImpactSummary`, `FutureComparison`, and `RecommendationList` remain reusable presentation units.
 - `src/services/` contains pure deterministic logic so calculations stay easy to test and reason about.
+- Static UI configuration metadata is stored separately in `src/constants/formConfig.js` to separate configuration from rendering logic.
+- Low-level mathematical logic is encapsulated in `src/utils/mathUtils.js` to keep calculations and validations clean and modular.
+- Robust defensive coding practices are implemented across calculation engines, formatters, and storage handlers to protect the application from runtime exceptions and unexpected data inputs.
 
 ## Documentation Practices
 

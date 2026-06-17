@@ -4,7 +4,8 @@
  * @returns {string}
  */
 export function formatKgCo2(value) {
-  return `${value.toFixed(1)} kg CO₂`;
+  const safeValue = typeof value === 'number' && Number.isFinite(value) ? value : 0;
+  return `${safeValue.toFixed(1)} kg CO₂`;
 }
 
 /**
@@ -13,7 +14,8 @@ export function formatKgCo2(value) {
  * @returns {string}
  */
 export function formatTonsCo2(value) {
-  return `${value.toFixed(2)} t CO₂`;
+  const safeValue = typeof value === 'number' && Number.isFinite(value) ? value : 0;
+  return `${safeValue.toFixed(2)} t CO₂`;
 }
 
 /**
@@ -22,11 +24,12 @@ export function formatTonsCo2(value) {
  * @returns {string}
  */
 export function formatCurrency(value) {
+  const safeValue = typeof value === 'number' && Number.isFinite(value) ? value : 0;
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
     maximumFractionDigits: 0
-  }).format(value);
+  }).format(safeValue);
 }
 
 /**
@@ -35,5 +38,7 @@ export function formatCurrency(value) {
  * @returns {string}
  */
 export function formatNumber(value) {
-  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(value);
+  const safeValue = typeof value === 'number' && Number.isFinite(value) ? value : 0;
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(safeValue);
 }
+

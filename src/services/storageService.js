@@ -7,7 +7,12 @@ import { APP_STORAGE_KEY } from '../constants/appConfig.js';
 export function loadStoredInput() {
   try {
     const rawValue = localStorage.getItem(APP_STORAGE_KEY);
-    return rawValue ? JSON.parse(rawValue) : null;
+    if (!rawValue) return null;
+    const parsed = JSON.parse(rawValue);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed;
+    }
+    return null;
   } catch {
     return null;
   }
@@ -37,3 +42,4 @@ export function clearStoredInput() {
     return;
   }
 }
+
